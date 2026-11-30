@@ -12,6 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import {
   getQuestionsForTopic,
   calculateAssessmentResult,
+  type AssessmentOption,
   type AssessmentResult,
 } from "@/services/assessmentService";
 import type { SkillLevel } from "@/types";
@@ -31,6 +32,9 @@ export function SkillQuizWizard({
 }: SkillQuizWizardProps) {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  // The chosen option per question. Two options can carry the same score, so the
+  // highlight has to follow the option id, not the score.
+  const [selectedOptionIds, setSelectedOptionIds] = useState<Record<string, string>>({});
   const [completedResult, setCompletedResult] =
     useState<AssessmentResult | null>(null);
 
@@ -38,12 +42,16 @@ export function SkillQuizWizard({
   const totalQuestions = questions.length;
   const currentQuestion = questions[currentQuestionIndex]!;
 
-  const selectedOptionScore = answers[currentQuestion.id];
+  const selectedOptionId = selectedOptionIds[currentQuestion.id];
 
-  const handleSelectOption = (score: number) => {
+  const handleSelectOption = (option: AssessmentOption) => {
     setAnswers((prev) => ({
       ...prev,
-      [currentQuestion.id]: score,
+      [currentQuestion.id]: option.score,
+    }));
+    setSelectedOptionIds((prev) => ({
+      ...prev,
+      [currentQuestion.id]: option.id,
     }));
   };
 
@@ -169,13 +177,13 @@ export function SkillQuizWizard({
 
         <div className="space-y-2.5">
           {currentQuestion.options.map((option) => {
-            const isSelected = selectedOptionScore === option.score;
+            const isSelected = selectedOptionId === option.id;
 
             return (
               <button
                 key={option.id}
                 type="button"
-                onClick={() => handleSelectOption(option.score)}
+                onClick={() => handleSelectOption(option)}
                 className={`flex w-full items-start gap-3 rounded-xl border p-4 text-left transition-all ${
                   isSelected
                     ? "border-primary bg-primary/5 text-foreground shadow-2xs"
@@ -222,7 +230,7 @@ export function SkillQuizWizard({
         <Button
           type="button"
           size="sm"
-          disabled={selectedOptionScore === undefined}
+          disabled={selectedOptionId === undefined}
           onClick={handleNext}
           className="gap-1.5"
         >

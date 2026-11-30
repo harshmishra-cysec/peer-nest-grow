@@ -31,9 +31,9 @@ export const COMMITMENT_HINTS: Record<CommitmentLevel, string> = {
   Serious: "Daily check-ins and deadlines",
 };
 
-/** Score thresholds for the multi-question skill assessment quiz */
+/** Score thresholds for the skill quiz. Must match QUIZ_ADVANCED_MIN / QUIZ_INTERMEDIATE_MIN in backend AppConstants. */
 export const QUIZ_SCORE_THRESHOLDS = {
-  ADVANCED_MIN: 12,
+  ADVANCED_MIN: 11,
   INTERMEDIATE_MIN: 6,
 } as const;
 

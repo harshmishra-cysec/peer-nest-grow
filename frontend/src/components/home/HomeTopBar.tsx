@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ROUTES } from "@/constants";
+import { logout } from "@/services/authService";
 import { type HomeNavId, TOP_NAV_ITEMS } from "./homeNavItems";
 import { cn } from "@/lib/utils";
 import type { User } from "@/types";
@@ -59,8 +60,10 @@ export function HomeTopBar({ user, selectedId, onSelect }: HomeTopBarProps) {
     return () => window.removeEventListener("resize", updateIndicator);
   }, [selectedId]);
 
+  // Clear the saved login token first; otherwise the user could just press Back
+  // and still be signed in.
   const handleLogout = () => {
-    navigate({ to: ROUTES.auth });
+    void logout().then(() => navigate({ to: ROUTES.auth }));
   };
 
   return (
